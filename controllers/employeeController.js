@@ -6,6 +6,16 @@ const createEmployee = async (req, res) => {
 
     res.status(201).json(employee);
   } catch (error) {
+    // Check if MongoDB throws a duplicate key error (code 11000)
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "This email ID is already registered.",
+      });
+    }
+    // Handle Mongoose Validation Errors gracefully
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ message: error.message });
+    }
     res.status(500).json({
       message: error.message,
     });
